@@ -75,17 +75,8 @@ class Config:
                     print(f"Предупреждение: вейвлет {wavelet} не найден в PyWavelets")
                     return False
 
-            # Проверка параметров
-            if self.N <= 0:
-                print("Ошибка: N должно быть положительным")
-                return False
-
             if self.SAMPLING_RATE <= 0:
                 print("Ошибка: частота дискретизации должна быть положительной")
-                return False
-
-            if self.SIGNAL_LENGTH <= 0:
-                print("Ошибка: длина сигнала должна быть положительной")
                 return False
 
             return True
