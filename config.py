@@ -34,6 +34,10 @@ class Config:
         self.INPUT_DIR = 'test_signals'
         self.OUTPUT_DIR = 'wavelet_spectrograms'
 
+        self.NORMALIZE_SIGNALS = True
+
+        self.SAVE_COEFFICIENTS = False
+
     def _create_directories(self) -> None:
         """
         Создание необходимых каталогов.

@@ -13,10 +13,11 @@ from pathlib import Path
 from typing import List, Dict, Tuple, Optional
 import struct
 
-from config import Config
+# Импорт собственных модулей
 from signal_loader import SignalLoader
 from wavelet_processor import WaveletProcessor
 from visualizer import SpectrogramVisualizer
+from config import Config
 
 
 class WaveletSpectrogramGenerator:
@@ -49,25 +50,33 @@ class WaveletSpectrogramGenerator:
             wavelet_dir = os.path.join(self.config.OUTPUT_DIR, wavelet)
             os.makedirs(wavelet_dir, exist_ok=True)
 
+            # Подкаталоги по полу
+            os.makedirs(os.path.join(wavelet_dir, 'male'), exist_ok=True)
+            os.makedirs(os.path.join(wavelet_dir, 'female'), exist_ok=True)
+
     def process_all_signals(self) -> None:
         """
         Обработка всех сигналов в выборке.
         """
         print(f"Начало обработки сигналов...")
 
-        signals = self.signal_loader.load_all_signals()
+        # Загрузка сигналов и метаданных
+        signals, genders = self.signal_loader.load_all_signals()
 
         # Обработка каждого сигнала
         for i in range(len(signals)):
             signal = signals[i]
+            gender = genders[i] if i < len(genders) else 'unknown'
 
-            print(f"Обработка сигнала {i + 1}/{len(signals)}")
+            print(f"Обработка сигнала {i+1}/{len(signals)} "
+                  f"(пол: {gender})...")
 
-            self.process_single_signal(signal, i)
+            self.process_single_signal(signal, gender, i)
 
         print("Обработка всех сигналов завершена!")
 
-    def process_single_signal(self, signal: np.ndarray, signal_id: int) -> None:
+    def process_single_signal(self, signal: np.ndarray, gender: str,
+                             signal_id: int) -> None:
         """
         Обработка одного сигнала.
 
@@ -79,8 +88,6 @@ class WaveletSpectrogramGenerator:
             Пол носителя сигнала ('male' или 'female')
         signal_id : int
             Идентификатор сигнала
-        metadata : Dict
-            Метаданные сигнала
         """
         # Вычисление вейвлет-спектрограмм для каждого базисного вейвлета
         for wavelet in self.config.WAVELETS:
@@ -88,16 +95,27 @@ class WaveletSpectrogramGenerator:
             coeffs = self.wavelet_processor.compute_wavelet_transform(signal, wavelet)
 
             # Построение спектрограммы
-            fig = self.visualizer.create_spectrogram(signal, coeffs, wavelet, signal_id)
+            fig = self.visualizer.create_spectrogram(signal, coeffs, wavelet, signal_id, gender)
 
+            # Сохранение спектрограммы
             output_path = os.path.join(
                 self.config.OUTPUT_DIR,
                 wavelet,
+                gender,
                 f'signal_{signal_id:04d}_{wavelet}.png'
             )
-
             fig.savefig(output_path, dpi=150, bbox_inches='tight')
             plt.close(fig)
+
+            # Сохранение коэффициентов (опционально)
+            if self.config.SAVE_COEFFICIENTS:
+                coeffs_path = os.path.join(
+                    self.config.OUTPUT_DIR,
+                    wavelet,
+                    gender,
+                    f'signal_{signal_id:04d}_{wavelet}_coeffs.npy'
+                )
+                np.save(coeffs_path, coeffs)
 
 
 def main():

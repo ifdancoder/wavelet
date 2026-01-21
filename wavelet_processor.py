@@ -24,7 +24,7 @@ class WaveletProcessor:
         self.config = config
 
     def compute_wavelet_transform(self, signal: np.ndarray,
-                                  wavelet: str) -> List[np.ndarray]:
+                                 wavelet: str) -> List[np.ndarray]:
         """
         Вычисление дискретного вейвлет-преобразования.
 
@@ -42,11 +42,7 @@ class WaveletProcessor:
         """
         try:
             # Определение максимально возможного уровня декомпозиции
-            max_possible_level = pywt.dwt_max_level(len(signal),
-                                                    pywt.Wavelet(wavelet).dec_len)
-
-            # Используем минимальный из заданного и возможного уровней
-            level = max_possible_level
+            level = pywt.dwt_max_level(len(signal), pywt.Wavelet(wavelet).dec_len)
 
             if level <= 0:
                 level = 1  # минимальный уровень
