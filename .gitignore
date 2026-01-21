@@ -1,0 +1,5 @@
+wavelet_spectrograms/
+test_signals/
+.venv/
+.idea/
+__pycache__/
